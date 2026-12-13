@@ -110,7 +110,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01
 .shot{display:block;width:100%;max-width:300px;height:auto;margin:14px auto 0;border-radius:14px;border:1px solid var(--card-b);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto}
 
 /* ---------- game ---------- */
-#s-game{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20;background:linear-gradient(180deg,#0B1424 0%,#14233F 70%,#1A2B4A 100%);overflow:hidden}
+#s-game{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20;touch-action:none;background:linear-gradient(180deg,#0B1424 0%,#14233F 70%,#1A2B4A 100%);overflow:hidden}
 #s-game.active{display:block}
 #s-game .stage{position:absolute;top:0;bottom:0;left:50%;width:min(100vw,62vh);width:min(100vw,62dvh);transform:translateX(-50%);overflow:hidden;touch-action:none;background:#0E1626}
 #s-game .sky{position:absolute;inset:0;pointer-events:none}
@@ -121,7 +121,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01
 #s-game.ending .hud{opacity:0}
 .hud .left{justify-self:start;min-width:0}
 .hud .right{justify-self:end;display:flex;gap:6px}
-.hud .pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(10,18,32,.55);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:15px;backdrop-filter:blur(6px);min-height:34px}
+.hud .pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(10,18,32,.78);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:15px;min-height:34px}
 .hud .pill svg{width:16px;height:16px}
 .hud .pill.next{pointer-events:none;font-size:12.5px;font-weight:600;color:#E9EEF7;white-space:nowrap}
 .hud .pill.next b{color:var(--gold)}
@@ -254,6 +254,11 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 21l2-2"/></svg>
       <div id="challengeText"></div>
     </div>
+    <button class="challenge" id="pendingGift" type="button" hidden style="width:100%;cursor:pointer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5.5-1.5S9 8 12 8Zm0 0c1.5-3 5-4 5.5-1.5S15 8 12 8Z"/></svg>
+      <div><b>Bạn có quà chưa nhận.</b> Bấm để nhận quà của ván vừa chơi.</div>
+    </button>
+    <div class="challenge" id="endedNote" hidden><div><b>Chương trình đã kết thúc lúc 17:00 ngày 24/12/2026.</b> Cảm ơn bạn đã chơi. Quà đã nhận vẫn nằm trong Ví quà.</div></div>
 
     <button class="btn btn-primary mt16" id="btnPlay">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.6-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg>
@@ -310,7 +315,7 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>
       <span>Khoe tòa nhà</span><span class="plus" id="shareBonus">+1 lượt</span></button>
     <button class="btn btn-primary mt12" id="btnReplay">Xây lại</button>
-    <button class="btn btn-ghost mt12" data-go="home">Về trang chủ</button>
+    <button class="btn btn-ghost mt12" id="btnResHome">Về trang chủ</button>
   </section>
 
   <!-- ================= GIFT / VOUCHER DETAIL ================= -->
@@ -466,7 +471,7 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
     <h2 class="h2" id="regTitle">Thông tin người chơi</h2>
     <p class="sub">Dùng để lưu điểm và gửi mã quà cho bạn.</p>
     <label class="field"><span>Họ và tên</span><input id="fName" autocomplete="name" placeholder="Nguyễn Văn A" maxlength="40"></label>
-    <label class="field"><span>Số điện thoại</span><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" maxlength="13"></label>
+    <label class="field"><span>Số điện thoại</span><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" maxlength="20"></label>
     <label class="field"><span>Bạn đang ở cơ sở nào?</span><select id="fCs"></select></label>
     <label class="check"><input type="checkbox" id="fAgree"><span>Tôi đồng ý với <a href="#" class="link" id="lnkRules">thể lệ chương trình</a> và cho phép Tiktak liên hệ qua số điện thoại này để trao quà.</span></label>
     <div class="err" id="regErr"></div>
@@ -484,6 +489,17 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
     <button class="btn btn-ghost mt8" id="btnTurnQr">Giả lập quét QR cơ sở (+1 lượt)</button>
     <button class="btn btn-ghost mt8" id="btnTurnClose">Để sau</button>
     <p class="small center mt8" id="turnHint"></p>
+  </div>
+</div>
+
+<!-- ================= UNCLAIMED GIFT SHEET ================= -->
+<div class="sheet-wrap" id="giftSheet" role="dialog" aria-modal="true" aria-labelledby="giftSheetTitle">
+  <div class="sheet">
+    <h2 class="h2" id="giftSheetTitle">Bạn chưa nhận quà</h2>
+    <p class="sub">Quà của ván này vẫn đang chờ bạn. Nhận ngay nhé?</p>
+    <button class="btn btn-green mt16" id="btnGiftNow">Nhận quà ngay</button>
+    <button class="btn btn-ghost mt8" id="btnGiftLater">Để sau</button>
+    <p class="small center mt8">Nếu để sau, quà được giữ lại ở trang chủ trong hôm nay.</p>
   </div>
 </div>
 
@@ -510,8 +526,8 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
 /* ===================== CONFIG ===================== */
 const CONFIG = {
   storeKey: "tiktak-xaytoa-demo-v1", turnsPerDay: 3, giftsPerDay: 1, staffPin: "2412",
-  floorH: 24, baseW: 200, perfectTol: 5, missMin: 4, growEvery: 3, growBy: 8,
-  speed: n => n <= 30 ? Math.min(140 + 8 * n, 360) : Math.min(360 + 6 * (n - 30), 480),
+  floorH: 24, baseW: 200, perfectTol: 4, missMin: 4, growEvery: 3, growBy: 6,
+  speed: n => n <= 30 ? Math.min(180 + 24 * n, 440) : Math.min(440 + 6 * (n - 30), 480),
   autoDropSec: 6, milestones: [8, 15, 25], soundDefault: false,
   programEnd: "2026-12-24T17:00:00+07:00",
   // các tham số phụ, chỉnh sau khi chơi thử nội bộ
@@ -568,7 +584,7 @@ function seedBoard() {
 }
 function blank() {
   return { player: null, cs: null, plays: {}, bonus: {}, invitedUsed: false, best: 0, bestPerfects: 0, gifts: {}, vouchers: [],
-    stock: Object.fromEntries(PRIZES.map(p => [p.id, p.stock])), board: seedBoard(), muted: !CONFIG.soundDefault };
+    stock: Object.fromEntries(PRIZES.map(p => [p.id, p.stock])), board: seedBoard(), muted: !CONFIG.soundDefault, pending: null };
 }
 function load() {
   let s = null;
@@ -602,6 +618,10 @@ const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catc
 const sGame = $("#s-game");
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const myCs = () => (S.player && S.player.cs) || S.cs || BRANCHES[0].code;
+// Chương trình kết thúc 17:00 ngày 24/12/2026: ván bắt đầu sau mốc này không được chơi, không ghi điểm, không có quà mới
+const PROGRAM_END = Date.parse(CONFIG.programEnd);
+const programOver = (t = Date.now()) => t > PROGRAM_END;
+const ENDED_MSG = "Chương trình đã kết thúc lúc 17:00 ngày 24/12/2026.";
 
 /* ===================== AUDIO (mặc định tắt) ===================== */
 let actx = null;
@@ -823,20 +843,24 @@ function renderHome() {
   $("#stTurns").textContent = turnsLeft() + "/" + turnsTotal();
   $("#stBest").innerHTML = S.best + " <small>tầng</small>";
   const tv = todayVoucher();
-  $("#stGift").textContent = tv ? prizeById(tv.prizeId).short : "Chưa nhận";
+  const pend = pendingActive();
+  $("#stGift").textContent = tv ? prizeById(tv.prizeId).short : pend ? "Chờ nhận" : "Chưa nhận";
+  $("#pendingGift").hidden = !pend;
+  const over = programOver(); $("#endedNote").hidden = !over; $("#btnPlay").disabled = over;
   const unused = S.player ? S.vouchers.filter(v => !v.redeemed && !v.upgraded && v.phone === S.player.phone).length : 0;
   $("#walletBadge").hidden = !unused; $("#walletBadge").textContent = unused;
-  $("#btnPlayText").textContent = turnsLeft() === 0 ? "Thêm lượt" : "Xây ngay";
+  $("#btnPlayText").textContent = over ? "Đã kết thúc" : turnsLeft() === 0 ? "Thêm lượt" : "Xây ngay";
   const ch = $("#challenge");
   ch.hidden = !(VS && !S.invitedUsed);
-  if (!ch.hidden) $("#challengeText").innerHTML = `<b>${esc(VS.name)}</b> thách bạn vượt <b>${VS.t} tầng</b>. Ván đầu tiên của bạn được tặng thêm 1 lượt.`;
+  if (!ch.hidden) $("#challengeText").innerHTML = (VS.t > 0 ? `<b>${esc(VS.name)}</b> thách bạn vượt <b>${VS.t} tầng</b>.` : `<b>${esc(VS.name)}</b> mời bạn xây Tòa Noel.`) + " Ván đầu tiên của bạn được tặng thêm 1 lượt.";
 }
 function renderPrizeStrip() {
   const items = [["drink20", "0+", "Giảm 20% đồ uống"], ["drink", "8 tầng", "1 ly đồ uống"], ["room", "15 tầng", "Phòng họp hoặc -10% gói tháng"], ["daypass", "25 tầng", "Day Pass"], ["grand", "Top 3", "1 tháng chỗ ngồi linh hoạt"]];
   $("#prizeStrip").innerHTML = items.map(([id, big, txt]) => { const p = prizeById(id);
     return `<div class="pz"><div class="ic" style="background:${p.bg};color:${p.fg}">${ICONS[id]}</div><span><b>${big}</b>${esc(txt)}</span></div>`; }).join("");
 }
-$("#btnPlay").addEventListener("click", () => { if (!S.player) openReg(); else startFlow(); });
+$("#btnPlay").addEventListener("click", () => { if (programOver()) { toast(ENDED_MSG); renderHome(); } else if (!S.player) openReg(); else startFlow(); });
+$("#pendingGift").addEventListener("click", () => openPending());
 $("#csChip").addEventListener("click", () => openReg(true));
 
 /* ===================== ÂM THANH: NÚT LOA ===================== */
@@ -856,7 +880,7 @@ function openReg(editOnly = false) {
   $("#fCs").value = (S.player && S.player.cs) || S.cs || BRANCHES[0].code;
   if (S.player) { $("#fName").value = S.player.name; $("#fPhone").value = S.player.phone; $("#fAgree").checked = true; }
   $("#regTitle").textContent = editOnly && S.player ? "Đổi cơ sở" : "Thông tin người chơi";
-  $("#btnReg").textContent = editOnly && S.player ? "Lưu" : "Vào chơi";
+  $("#btnReg").textContent = editOnly ? "Lưu" : "Vào chơi"; // chạm chip cơ sở khi chưa đăng ký chỉ lưu thông tin, không vào chơi
   $("#regErr").textContent = "";
   $("#regSheet").classList.add("open");
 }
@@ -865,7 +889,7 @@ $("#btnRegCancel").addEventListener("click", closeReg);
 $("#regSheet").addEventListener("click", e => { if (e.target.id === "regSheet") closeReg(); });
 $("#lnkRules").addEventListener("click", e => { e.preventDefault(); closeReg(); go("rules"); });
 $("#btnReg").addEventListener("click", () => {
-  const name = $("#fName").value.trim(), phone = $("#fPhone").value.replace(/[\s.]/g, "").replace(/^\+84/, "0"), cs = $("#fCs").value;
+  const name = $("#fName").value.trim(), phone = $("#fPhone").value.replace(/[\s.\-()]/g, "").replace(/^(\+84|84)(?=\d{9}$)/, "0"), cs = $("#fCs").value;
   if (name.length < 2) return ($("#regErr").textContent = "Bạn nhập họ tên giúp Tiktak nhé.");
   if (!/^0(3|5|7|8|9)\d{8}$/.test(phone)) return ($("#regErr").textContent = "Số điện thoại chưa đúng (10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09).");
   if (!$("#fAgree").checked) return ($("#regErr").textContent = "Bạn cần đồng ý với thể lệ để tham gia.");
@@ -912,7 +936,7 @@ function resizeGame() {
 }
 const landscapeMQ = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
 function onResize() {
-  if (sGame.classList.contains("active")) { resizeGame(); if (landscapeMQ.matches) pauseGame(); else if (G && G.state === "pause") renderOnce(); }
+  if (sGame.classList.contains("active")) { resizeGame(); if (landscapeMQ.matches) pauseGame(); else if (G && (G.state === "pause" || G.state === "howto")) renderOnce(); }
 }
 addEventListener("resize", onResize);
 addEventListener("orientationchange", () => setTimeout(onResize, 250));
@@ -935,6 +959,7 @@ const towerTop = n => -(CONFIG.foundH + CONFIG.floorH * n); // y mép trên củ
 
 /* ===================== GAME: luồng bắt đầu / đếm ngược / tạm dừng ===================== */
 function startFlow() {
+  if (programOver()) { toast(ENDED_MSG); return go("home"); }
   if (!S.player) return openReg();
   // được mời qua ?vs=: ván đầu tiên +1 lượt (1 lần trong cả chương trình)
   if (VS && !S.invitedUsed) { S.invitedUsed = true; grantBonus("invited"); renderHome(); toast("Bạn được tặng thêm 1 lượt từ lời thách."); }
@@ -943,14 +968,16 @@ function startFlow() {
   sGame.classList.add("active"); sGame.classList.remove("ending"); scrollTo(0, 0);
   newGame(); drawHowtoIcons();
   $("#ovHowto").classList.add("open"); ["#ovCount", "#ovPause", "#ovEnd"].forEach(s => $(s).classList.remove("open"));
-  cancelAnimationFrame(rafId); lastT = performance.now(); rafId = requestAnimationFrame(frame);
+  cancelAnimationFrame(rafId); rafId = 0; renderOnce(); // màn Cách chơi: vẽ 1 khung rồi dừng, không chạy vòng lặp (lớp phủ có blur nằm trên canvas)
 }
-$("#btnQuitHowto").addEventListener("click", () => { cancelAnimationFrame(rafId); G = null; go("home"); });
+$("#btnQuitHowto").addEventListener("click", () => { cancelAnimationFrame(rafId); rafId = 0; G = null; go("home"); });
 $("#btnStart").addEventListener("click", () => {
   if (!G || G.state !== "howto") return;
-  S.plays[today()] = (S.plays[today()] || 0) + 1; save(); G.charged = true; // trừ lượt khi bấm Bắt đầu
+  if (programOver()) { cancelAnimationFrame(rafId); rafId = 0; G = null; toast(ENDED_MSG); return go("home"); }
+  S.plays[today()] = (S.plays[today()] || 0) + 1; save(); G.charged = true; G.startedAt = Date.now(); // trừ lượt khi bấm Bắt đầu
   $("#ovHowto").classList.remove("open"); ensureAudio();
   beginCount("start", 2.4);
+  cancelAnimationFrame(rafId); lastT = performance.now(); rafId = requestAnimationFrame(frame);
 });
 function beginCount(kind, secs) {
   G.state = "count"; G.countKind = kind; G.countT = secs; G.lastCount = 0; $("#ovCount").classList.add("open");
@@ -972,7 +999,7 @@ function pauseGame() {
     $("#ovCount").classList.remove("open");
     if (G.countKind === "start") { // huỷ đếm ngược, quay về Cách chơi, không mất lượt
       if (G.charged) { S.plays[today()] = Math.max(0, (S.plays[today()] || 0) - 1); save(); G.charged = false; }
-      G.state = "howto"; $("#ovHowto").classList.add("open");
+      G.state = "howto"; $("#ovHowto").classList.add("open"); cancelAnimationFrame(rafId); rafId = 0; renderOnce();
     } else { G.state = "pause"; cancelAnimationFrame(rafId); rafId = 0; $("#ovPause").classList.add("open"); renderOnce(); }
   }
 }
@@ -989,8 +1016,9 @@ addEventListener("blur", pauseGame);
 function renderOnce() { if (G && W) render(performance.now() / 1000); }
 
 /* ===================== GAME: input ===================== */
-canvas.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; e.preventDefault(); drop(false); });
-canvas.addEventListener("contextmenu", e => e.preventDefault());
+// bấm ở bất kỳ đâu trong màn chơi (kể cả hai bên cột chơi trên máy tính), trừ nút và lớp phủ
+sGame.addEventListener("pointerdown", e => { if (e.target.closest("button, .overlay") || (e.pointerType === "mouse" && e.button !== 0)) return; e.preventDefault(); drop(false); });
+sGame.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("gesturestart", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault());
 addEventListener("keydown", e => {
@@ -1010,13 +1038,14 @@ function drop(auto) {
   const now = performance.now(); if (!auto && now < g.lockUntil) return;
   g.lockUntil = now + CONFIG.inputGuardMs;
   const n = g.floors.length - 1, top = g.floors[n], M = g.mv, idx = n + 1, dx = M.cx - top.cx, adx = Math.abs(dx), Y = towerTop(idx);
+  const textY = towerTop(idx + 1) - 14; // chữ nổi nằm phía trên tầng đang trượt kế tiếp, không che chỗ người chơi canh
   if (adx <= CONFIG.perfectTol) { // HOÀN HẢO: khít tuyệt đối
     g.combo++; g.perfects++; g.maxCombo = Math.max(g.maxCombo, g.combo);
     const f = { cx: top.cx, w: M.w, color: M.color, perfect: true, glow: 0.25 };
-    if (g.combo % CONFIG.growEvery === 0 && f.w < CONFIG.baseW) { f.w = Math.min(CONFIG.baseW, f.w + CONFIG.growBy); floatText(f.cx, Y - 40, "+ Nới rộng", "#7CE3A8", 15, 1.1); }
+    if (g.combo % CONFIG.growEvery === 0 && f.w < CONFIG.baseW) { f.w = Math.min(CONFIG.baseW, f.w + CONFIG.growBy); floatText(f.cx, textY - 28, "+ Nới rộng", "#7CE3A8", 15, 1.1); }
     g.floors.push(f);
     g.fx.push({ k: "ring", cx: f.cx, w: f.w, y: Y, t: 0, life: 0.5, max: 0.5 });
-    floatText(f.cx, Y - 8, "HOÀN HẢO x" + g.combo, "#FFD166", 18, 1.0);
+    floatText(f.cx, textY, "HOÀN HẢO x" + g.combo, "#FFD166", 18, 1.0);
     for (let i = 0; i < 8; i++) { const a = -Math.PI * (0.1 + 0.8 * Math.random()), v = 60 + Math.random() * 110; g.fx.push({ k: "spark", x: f.cx + (Math.random() - 0.5) * f.w * 0.7, y: Y + 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8, max: 0.8, c: i % 2 ? "#FFD166" : "#FFFFFF" }); }
     SFX.perfect(g.combo);
   } else {
@@ -1040,7 +1069,7 @@ function afterPlace() {
   const g = G, n = g.floors.length - 1, Y = towerTop(n);
   const m = MILES.find(x => x.n === n);
   if (m) { // mở khoá mốc quà
-    g.mile[m.n] = { t: 0 }; floatText(WW / 2, Y - 44, m.unlock, "#FFD166", 18, 1.6); confetti(50); SFX.mile(); vibrate(30);
+    g.mile[m.n] = { t: 0 }; floatText(WW / 2, towerTop(n + 1) - 14 - 58, m.unlock, "#FFD166", 18, 1.6); confetti(50); SFX.mile(); vibrate(30);
   }
   spawnFloor(); updateHud();
 }
@@ -1134,9 +1163,9 @@ function render(t) {
   for (const m of MILES) {
     const Y = towerTop(m.n); if (Y < visT - 40 || Y > visB + 40) continue;
     const st = g.mile[m.n], reached = n >= m.n;
+    ctx.globalAlpha = clamp(((Y - g.camTop) * ks - 70) / 50, 0, 1); // mờ dần khi chạm vùng HUD (cả vạch, hộp quà và nhãn)
     ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(255,209,102,.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xl, Y); ctx.lineTo(xr, Y); ctx.stroke(); ctx.setLineDash([]);
     const vr = WW / 2 + WW / 2 / s, bx = vr - 22, bounce = st && st.t < 0.8 ? -Math.abs(Math.sin(st.t * Math.PI * 3.2)) * 16 * (1 - st.t / 0.8) : 0;
-    ctx.globalAlpha = clamp(((Y - g.camTop) * ks - 70) / 50, 0, 1); // mờ dần khi chạm vùng HUD
     ctx.strokeStyle = "rgba(255,209,102,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, Y); ctx.lineTo(bx, Y + 6 + bounce * 0.2); ctx.stroke();
     drawGiftBox(ctx, bx, Y + 22 + bounce, 16, reached);
     ctx.font = '600 11px "Be Vietnam Pro",sans-serif'; ctx.textAlign = "right"; ctx.fillStyle = reached ? "rgba(255,209,102,.95)" : "rgba(255,209,102,.85)";
@@ -1145,7 +1174,6 @@ function render(t) {
   }
   // tầng nhà (chỉ vẽ trong khung nhìn)
   for (let i = 0; i <= n; i++) { const top = i === 0 ? -CONFIG.foundH : towerTop(i), h = i === 0 ? CONFIG.foundH : CONFIG.floorH; if (top + h < visT || top > visB) continue; drawFloor(ctx, g.floors[i], i, top, t); }
-  if (g.mv) drawFloor(ctx, g.mv, g.mv.idx, towerTop(g.mv.idx), t, { alpha: clamp(g.mv.age / 0.12 + 0.2, 0, 1) });
   // mảnh vỡ / tầng rơi
   for (const d of g.debris) {
     ctx.save(); ctx.translate(d.cx, d.y + CONFIG.floorH / 2); ctx.rotate(d.rot);
@@ -1164,6 +1192,8 @@ function render(t) {
       ctx.lineWidth = 4; ctx.strokeStyle = "rgba(14,22,38,.85)"; ctx.lineJoin = "round"; ctx.strokeText(e.text, x, e.y); ctx.fillStyle = e.color; ctx.fillText(e.text, x, e.y); ctx.globalAlpha = 1;
     }
   }
+  // tầng đang trượt vẽ sau cùng trong thế giới để chữ nổi không bao giờ che nó
+  if (g.mv) drawFloor(ctx, g.mv, g.mv.idx, towerTop(g.mv.idx), t, { alpha: clamp(g.mv.age / 0.12 + 0.2, 0, 1) });
   // ---- lớp trước: tuyết rơi (toạ độ màn hình) ----
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = "#fff"; ctx.globalAlpha = 0.7; ctx.beginPath();
   for (const f of SNOW) { const sx = (f.x + Math.sin(t * f.w + f.p) * f.a) * K, r = f.r * K; ctx.moveTo(sx + r, f.y * H); ctx.arc(sx, f.y * H, r, 0, 6.2832); }
@@ -1175,7 +1205,7 @@ function frame(t) {
   if (G.state !== "pause") { update(dt); }
   if (!G) return;
   render(t / 1000);
-  if (G && G.state !== "pause") rafId = requestAnimationFrame(frame);
+  if (G && G.state !== "pause" && G.state !== "howto") rafId = requestAnimationFrame(frame);
 }
 
 /* ===================== KẾT THÚC & KẾT QUẢ ===================== */
@@ -1185,11 +1215,12 @@ function finishGame(quit) {
   cancelAnimationFrame(rafId); rafId = 0;
   const g = G, n = g.floors.length - 1;
   const r = { n, perfects: g.perfects, maxCombo: g.maxCombo, durationSec: Math.round(g.elapsed), quit, isBest: false, claimed: null, card: null, cardP: null,
-    floors: g.floors.map(f => ({ cx: f.cx, w: f.w, color: f.color, perfect: f.perfect })) };
+    startedAt: g.startedAt || Date.now(), floors: g.floors.map(f => ({ cx: f.cx, w: f.w, color: f.color, perfect: f.perfect })) };
   if (!quit) {
     r.isBest = n > S.best;
     if (r.isBest) { S.best = n; S.bestPerfects = g.perfects; } else if (n === S.best && g.perfects > S.bestPerfects) S.bestPerfects = g.perfects;
-    if (S.player && n > 0) {
+    const inProgram = !programOver(r.startedAt); // ván bắt đầu trước 17:00 24/12 vẫn tính điểm và quà
+    if (S.player && n > 0 && inProgram) {
       const me = S.board.find(b => !b.demo && b.phone === S.player.phone);
       if (me) {
         me.name = S.player.name; me.cs = S.player.cs;
@@ -1197,11 +1228,32 @@ function finishGame(quit) {
       } else S.board.push({ name: S.player.name, phone: S.player.phone, cs: S.player.cs, score: n, perfects: g.perfects, maxCombo: g.maxCombo, durationSec: r.durationSec, at: Date.now(), demo: false });
     }
   }
+  if (!quit && S.player && !programOver(r.startedAt)) keepPending(r);
   save(); G = null; sGame.classList.remove("ending");
   LAST = r; showResult();
 }
-function giftState(n) {
-  const t = tierOf(n), cur = todayVoucher();
+// Quà chưa nhận được giữ lại trong S.pending (theo ngày + số điện thoại) để rời màn kết quả hoặc tải lại trang không mất quà
+const pendingToday = () => S.pending && S.pending.day === today() && S.player && S.pending.phone === S.player.phone ? S.pending : null;
+const claimMinTier = g => g.kind === "upgrade" ? g.cur.tier + 1 : 0;
+function keepPending(r) {
+  const t = tierOf(r.n), g = giftState(t), p = pendingToday();
+  if (g.kind !== "claim" && g.kind !== "upgrade") return;
+  if (p && p.tier >= t) return; // giữ mốc cao nhất trong ngày
+  S.pending = { day: today(), phone: S.player.phone, tier: t, r: { n: r.n, perfects: r.perfects, maxCombo: r.maxCombo, durationSec: r.durationSec, startedAt: r.startedAt, floors: r.floors } };
+}
+function pendingActive() { // quà đang chờ nhận còn nhận được thật (chưa nhận, kho còn)
+  const p = pendingToday(); if (!p) return null;
+  const g = giftState(p.tier); if (g.kind !== "claim" && g.kind !== "upgrade") return null;
+  return resolveClaim(g.tier, null, claimMinTier(g)) ? p : null;
+}
+function openPending() {
+  const p = pendingActive(); if (!p) return renderHome();
+  LAST = { quit: false, isBest: false, claimed: null, card: null, cardP: null, fromPending: true, n: p.r.n, perfects: p.r.perfects, maxCombo: p.r.maxCombo, durationSec: p.r.durationSec, startedAt: p.r.startedAt, floors: p.r.floors };
+  showResult();
+}
+const resultTier = r => Math.max(tierOf(r.n), pendingToday() ? pendingToday().tier : 0); // quà hôm nay lấy mốc cao nhất, kể cả mốc của ván trước chưa nhận
+function giftState(t) {
+  const cur = todayVoucher();
   if (!cur) return { kind: "claim", tier: t };
   if (cur.redeemed) return { kind: "used", cur };
   if (t > cur.tier) return { kind: "upgrade", tier: t, cur };
@@ -1228,11 +1280,26 @@ function showResult() {
   if (!r.quit) { if (r.isBest && n > 0) SFX.jingle(); r.cardP = prepareShare(r).catch(() => null); }
 }
 function refreshResultButtons() {
-  const tl = turnsLeft(), rb = $("#btnReplay");
-  rb.textContent = tl > 0 ? `Xây lại · còn ${tl} lượt` : "Thêm lượt";
+  const tl = turnsLeft(), rb = $("#btnReplay"), over = programOver();
+  rb.textContent = over ? "Chương trình đã kết thúc" : tl > 0 ? `Xây lại · còn ${tl} lượt` : "Thêm lượt"; rb.disabled = over;
   $("#shareBonus").hidden = !!bonusToday().share;
 }
-$("#btnReplay").addEventListener("click", () => { if (turnsLeft() > 0) startFlow(); else openTurnSheet(); });
+// rời màn kết quả khi còn quà chưa nhận: hỏi lại; chọn "Để sau" thì quà vẫn được giữ ở trang chủ (S.pending)
+let leaveNext = null;
+function unclaimedGift() {
+  const r = LAST; if (!r || r.quit || r.claimed) return false;
+  const g = giftState(resultTier(r)); if (g.kind !== "claim" && g.kind !== "upgrade") return false;
+  return !!resolveClaim(g.tier, null, claimMinTier(g));
+}
+function leaveResult(next) { if (unclaimedGift()) { leaveNext = next; $("#giftSheet").classList.add("open"); } else next(); }
+$("#btnReplay").addEventListener("click", () => leaveResult(() => { if (turnsLeft() > 0) startFlow(); else openTurnSheet(); }));
+$("#btnResHome").addEventListener("click", () => leaveResult(() => go("home")));
+$("#btnGiftNow").addEventListener("click", () => {
+  $("#giftSheet").classList.remove("open"); leaveNext = null;
+  const b = $("#giftBlock"); if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("#btnGiftLater").addEventListener("click", () => { $("#giftSheet").classList.remove("open"); const f = leaveNext; leaveNext = null; if (f) f(); });
+$("#giftSheet").addEventListener("click", e => { if (e.target.id === "giftSheet") { $("#giftSheet").classList.remove("open"); leaveNext = null; } });
 
 /* ===================== QUÀ THEO MỐC ===================== */
 function genCode(cs) {
@@ -1253,18 +1320,24 @@ function renderGift() {
   const box = $("#giftBlock"), r = LAST;
   if (!r || r.quit) { box.innerHTML = ""; return; }
   if (r.claimed) { box.innerHTML = prizeCardHTML(r.claimed, "Chúc mừng! Bạn nhận được"); return; }
-  const g = giftState(r.n); let html = "";
+  const g = giftState(resultTier(r)); let html = "";
   const btns = (tier, up) => {
     const ids = TIERS[tier].prizes, avail = ids.filter(i => S.stock[i] > 0);
+    if (!avail.length) { // hết kho mốc này: ghi rõ quà thật sự sẽ nhận thay vì nút quà đã hết
+      const alt = resolveClaim(tier, null, claimMinTier(g)), lead = `Quà mốc ${TIERS[tier].min} tầng hôm nay đã hết`;
+      if (!alt) return `<div class="gnote">${up ? lead + ", bạn giữ phần quà đã nhận." : "Quà hôm nay đã hết, hẹn bạn ngày mai."}</div>`;
+      return `<div class="gnote">${lead}, bạn nhận <b>${esc(alt.prize.name)}</b>.</div><button class="btn btn-green mt12" data-claim="${alt.prize.id}">${up ? "Nâng cấp quà lên " : "Nhận quà: "}${esc(alt.prize.name)}</button>`;
+    }
     if (ids.length === 2) {
       const lbl = { room: up ? "Nâng cấp lên 1 giờ phòng họp" : "Nhận 1 giờ phòng họp", discount: up ? "Nâng cấp lên giảm 10% gói tháng 01/2027" : "Nhận giảm 10% gói tháng 01/2027" };
-      if (!avail.length) return `<button class="btn btn-green mt12" data-claim="${ids[0]}">${up ? "Nâng cấp quà" : "Nhận quà"}</button>`;
       return `<div class="pick">Chọn 1 trong 2 quà:</div>` + ids.map(i => `<button class="btn btn-green mt8" data-claim="${i}" ${S.stock[i] > 0 ? "" : "disabled"}>${lbl[i]}${S.stock[i] > 0 ? "" : " (hết)"}</button>`).join("");
     }
     const p = prizeById(ids[0]); return `<button class="btn btn-green mt12" data-claim="${ids[0]}">${up ? "Nâng cấp quà lên " : "Nhận quà: "}${esc(p.name)}</button>`;
   };
-  if (g.kind === "claim") html = btns(g.tier, false);
-  else if (g.kind === "upgrade") html = `<div class="gnote">Hôm nay bạn đang có <b>${esc(prizeById(g.cur.prizeId).name)}</b> (${esc(g.cur.code)}). Nâng cấp thì mã cũ không dùng được nữa.</div>` + btns(g.tier, true);
+  const held = pendingToday();
+  if ((g.kind === "claim" || g.kind === "upgrade") && held && held.tier > tierOf(r.n)) html = `<div class="gnote">Quà mốc ${TIERS[held.tier].min} tầng từ ván trước của bạn vẫn đang chờ nhận.</div>`;
+  if (g.kind === "claim") html += btns(g.tier, false);
+  else if (g.kind === "upgrade") html += `<div class="gnote">Hôm nay bạn đang có <b>${esc(prizeById(g.cur.prizeId).name)}</b> (${esc(g.cur.code)}). Nâng cấp thì mã cũ không dùng được nữa.</div>` + btns(g.tier, true);
   else if (g.kind === "have") html = `<div class="gnote">Hôm nay bạn đã nhận <b>${esc(prizeById(g.cur.prizeId).name)}</b> (${esc(g.cur.code)}). Mỗi ngày 1 phần quà, giữ phần cao nhất.</div>`;
   else html = `<div class="gnote">Quà hôm nay đã được dùng, hẹn bạn ngày mai.</div>`;
   box.innerHTML = html;
@@ -1280,13 +1353,14 @@ function resolveClaim(tier, pick, minTier) {
 }
 $("#giftBlock").addEventListener("click", e => {
   const b = e.target.closest("[data-claim]"); if (!b || !LAST || LAST.claimed || LAST.quit) return;
-  const g = giftState(LAST.n); if (g.kind !== "claim" && g.kind !== "upgrade") return renderGift();
-  const minTier = g.kind === "upgrade" ? g.cur.tier + 1 : 0, res = resolveClaim(g.tier, b.dataset.claim, minTier);
+  if (programOver(LAST.startedAt || Date.now())) return toast(ENDED_MSG); // chỉ ván bắt đầu trước 17:00 24/12 mới có quà
+  const g = giftState(resultTier(LAST)); if (g.kind !== "claim" && g.kind !== "upgrade") return renderGift();
+  const minTier = claimMinTier(g), res = resolveClaim(g.tier, b.dataset.claim, minTier);
   if (!res) { toast(g.kind === "upgrade" ? `Quà mốc ${TIERS[g.tier].min} tầng hôm nay đã hết, bạn giữ phần quà đã nhận.` : "Quà hôm nay đã hết, hẹn bạn ngày mai."); return; }
   const pl = S.player, v = { code: genCode(pl.cs), prizeId: res.prize.id, tier: res.tier, at: Date.now(), cs: pl.cs, name: pl.name, phone: pl.phone, redeemed: false, upgraded: false };
   S.stock[res.prize.id]--;
   if (g.kind === "upgrade") { g.cur.upgraded = true; S.stock[g.cur.prizeId]++; } // mã cũ bị huỷ, hoàn lại kho
-  S.vouchers.unshift(v); S.gifts[today()] = v.code; save();
+  S.vouchers.unshift(v); S.gifts[today()] = v.code; S.pending = null; save();
   LAST.claimed = v; renderGift(); SFX.claim(); confetti(90);
   if (res.downgraded) toast(`Quà mốc ${TIERS[g.tier].min} tầng hôm nay đã hết, bạn nhận ${res.prize.name}.`);
   else toast(g.kind === "upgrade" ? "Đã nâng cấp quà. Mã cũ không dùng được nữa." : "Đã lưu quà vào Ví quà.");
@@ -1313,7 +1387,8 @@ const fontsReady = () => withTimeout(Promise.all([document.fonts.load('800 40px 
 function shareUrl(n) {
   const base = location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split(/[?#]/)[0];
   // không gắn cs vào link chia sẻ (cs dành cho QR cơ sở); điểm trong link không ký, chỉ để hiển thị
-  return n > 0 ? base + "?vs=" + encodeURIComponent(S.player ? S.player.name : "Bạn bè") + "&t=" + n : base;
+  // luôn có vs và t (t=0 khi chưa có tầng nào), để người nhận luôn thấy thẻ mời và được +1 lượt
+  return base + "?vs=" + encodeURIComponent(S.player ? S.player.name : "Bạn bè") + "&t=" + Math.max(0, n);
 }
 const inviteText = (n, url) => n > 0
   ? `Mình vừa xây Tòa Tiktak cao ${n} tầng mùa Noel này. Bạn xây cao hơn được không? Chơi ván đầu được tặng thêm lượt:${url ? " " + url : ""}`
@@ -1456,6 +1531,7 @@ function renderBoard() {
   let html = rows.slice(0, 20).map((r, i) => lbRow(r, i, myPhone)).join("");
   if (myIdx >= 20) html += `<div class="center small">···</div>` + lbRow(rows[myIdx], myIdx, myPhone);
   if (myIdx < 0 && S.player) html += `<div class="note">Bạn chưa có điểm. Chơi một ván để lên bảng nhé!</div>`;
+  if (programOver()) html = `<div class="note">Bảng xếp hạng đã chốt lúc 17:00 ngày 24/12/2026.</div>` + html;
   html += `<p class="small center mt12">Tên người chơi khác là dữ liệu mẫu cho demo.</p>`;
   $("#boardList").innerHTML = html;
 }
@@ -1503,7 +1579,7 @@ if (BRANCHES.some(b => b.code === qcs)) { // QR cơ sở: đặt cơ sở và +1
   if (grantBonus("qr")) setTimeout(() => toast("Quét QR tại " + csName(qcs) + ": bạn được +1 lượt chơi."), 600); else save();
 }
 const qvs = (qp.get("vs") || "").trim().slice(0, 40), qt = parseInt(qp.get("t"), 10);
-if (qvs && qt > 0 && qt < 1000) VS = { name: qvs, t: qt };
+if (qvs) VS = { name: qvs, t: qt >= 0 && qt < 1000 ? qt : 0 };
 $("#ruTurns").textContent = CONFIG.turnsPerDay;
 setMuteIcon(); renderPrizeStrip(); renderHome();
 if (document.fonts && document.fonts.load) document.fonts.load('800 16px "Baloo 2"').catch(() => {});
