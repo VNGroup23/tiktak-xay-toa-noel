@@ -117,14 +117,16 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01
 #skyDay{background:linear-gradient(180deg,#2A3F66 0%,#101B30 50%,#0E1626 100%)}
 #skyNight{background:#0B1220;opacity:0}
 #gameCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:none}
-.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:3;transition:opacity .3s}
-#s-game.ending .hud{opacity:0}
-.hud .left{justify-self:start;min-width:0}
+.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;z-index:3;transition:opacity .3s}
+#s-game.ending .hud,#s-game.ending .combo{opacity:0}
+.hud .left{justify-self:start;min-width:0;max-width:100%}
 .hud .right{justify-self:end;display:flex;gap:6px}
 .hud .pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(10,18,32,.78);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:15px;min-height:34px}
 .hud .pill svg{width:16px;height:16px}
-.hud .pill.next{pointer-events:none;font-size:12.5px;font-weight:600;color:#E9EEF7;white-space:nowrap}
+.hud .pill.next{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-size:12.5px;font-weight:600;color:#E9EEF7;white-space:nowrap}
 .hud .pill.next b{color:var(--gold)}
+@media (max-width:370px){.hud .pill.next{font-size:11px;padding:7px 9px}}
+@media (max-width:350px){.hud .pill.next .lbl{display:none}.hud .pill.next .lbl+b::before{content:"→ "}}
 .hud .score{font-family:var(--display);font-size:40px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.4);line-height:.95;text-align:center}
 .hud .score small{display:block;font-family:var(--font);font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.12em;text-align:center;margin-top:2px}
 .combo{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 72px);transform:translateX(-50%);font-family:var(--display);font-weight:800;font-size:18px;color:var(--gold);opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.5);z-index:3;white-space:nowrap}
@@ -145,7 +147,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01
 #rotate{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E1626;color:var(--ink);text-align:center;padding:20px;font-family:var(--display);font-size:24px;font-weight:700}
 #rotate svg{width:54px;height:54px;color:var(--gold);animation:rot 2.4s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
-@media (orientation:landscape) and (max-height:500px){#rotate{display:flex}}
+@media (orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2){#s-game.active~#rotate{display:flex}}
 
 /* ---------- result ---------- */
 .result-score{font-family:var(--display);font-size:84px;font-weight:800;line-height:1;margin-top:8px;background:linear-gradient(180deg,#fff,#FFD9A0);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -219,7 +221,7 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:80;padding:11px 16px;border-radius:12px;background:#fff;color:#111;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:all .25s;max-width:90vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}.countdown{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -458,7 +460,7 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
         <h2 class="h2">Tạm dừng</h2>
         <button class="btn btn-primary mt16" id="btnResume">Chơi tiếp</button>
         <button class="btn btn-ghost mt8" id="btnQuit">Bỏ lượt này</button>
-        <p class="small mt8">Bỏ lượt vẫn bị tính là đã dùng 1 lượt.</p>
+        <p class="small mt8" id="pauseNote">Bỏ lượt vẫn bị tính là đã dùng 1 lượt.</p>
       </div>
     </div>
     <div class="overlay end" id="ovEnd"><div class="endtxt" id="endTxt">Tòa dừng ở <b>0</b> tầng!</div></div>
@@ -570,7 +572,7 @@ const TIERS = [{ min: 0, prizes: ["drink20"] }, { min: CONFIG.milestones[0], pri
 const tierOf = n => CONFIG.milestones.filter(m => n >= m).length;
 const MILES = [
   { n: CONFIG.milestones[0], label: "8 tầng · 1 ly đồ uống", unlock: "Mở khoá: 1 ly đồ uống!" },
-  { n: CONFIG.milestones[1], label: "15 tầng · Phòng họp", unlock: "Mở khoá: Phòng họp!" },
+  { n: CONFIG.milestones[1], label: "15 tầng · Chọn 1 trong 2 quà", unlock: "Mở khoá: chọn 1 trong 2 quà!" },
   { n: CONFIG.milestones[2], label: "25 tầng · Day Pass", unlock: "Mở khoá: Day Pass!" },
 ];
 
@@ -588,12 +590,23 @@ function blank() {
   return { player: null, cs: null, plays: {}, bonus: {}, invitedUsed: false, best: 0, bestPerfects: 0, gifts: {}, vouchers: [],
     stock: Object.fromEntries(PRIZES.map(p => [p.id, p.stock])), board: seedBoard(), muted: !CONFIG.soundDefault, pending: null };
 }
+// Dữ liệu lưu cũ hoặc hỏng: từng trường sai kiểu thì dùng giá trị mặc định
+function sanitize(r) {
+  const d = blank(), isObj = v => !!v && typeof v === "object" && !Array.isArray(v), isStr = v => typeof v === "string", isNum = v => typeof v === "number" && isFinite(v);
+  const only = (o, ok) => isObj(o) ? Object.fromEntries(Object.entries(o).filter(([, v]) => ok(v))) : {};
+  if (!isObj(r)) return null;
+  const pd = r.pending, pending = isObj(pd) && isStr(pd.day) && isStr(pd.phone) && Number.isInteger(pd.tier) && TIERS[pd.tier] && isObj(pd.r) && isNum(pd.r.n) && Array.isArray(pd.r.floors) ? pd : null;
+  return {
+    player: isObj(r.player) && isStr(r.player.name) && isStr(r.player.phone) && isStr(r.player.cs) ? r.player : null, cs: isStr(r.cs) ? r.cs : null,
+    plays: only(r.plays, isNum), bonus: only(r.bonus, isObj), invitedUsed: r.invitedUsed === true, best: isNum(r.best) ? r.best : 0, bestPerfects: isNum(r.bestPerfects) ? r.bestPerfects : 0,
+    gifts: only(r.gifts, isStr), vouchers: Array.isArray(r.vouchers) ? r.vouchers.filter(v => isObj(v) && isStr(v.code) && isStr(v.phone) && prizeById(v.prizeId)) : [],
+    stock: Object.assign(d.stock, only(r.stock, isNum)), board: Array.isArray(r.board) ? r.board.filter(b => isObj(b) && isStr(b.name) && isNum(b.score)) : d.board,
+    muted: typeof r.muted === "boolean" ? r.muted : d.muted, pending };
+}
 function load() {
   let s = null;
-  try { const raw = localStorage.getItem(CONFIG.storeKey); if (raw) s = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
-  s = s || mem || blank();
-  for (const p of PRIZES) if (typeof s.stock[p.id] !== "number") s.stock[p.id] = p.stock;
-  return s;
+  try { const raw = localStorage.getItem(CONFIG.storeKey); if (raw) s = sanitize(JSON.parse(raw)); } catch (e) {}
+  return s || mem || blank();
 }
 function save() { mem = S; try { localStorage.setItem(CONFIG.storeKey, JSON.stringify(S)); } catch (e) {} }
 let S = load();
@@ -823,7 +836,10 @@ function drawHowtoIcons() {
 }
 
 /* ===================== NAV ===================== */
+let gameHist = false; // màn chơi đang giữ 1 mục lịch sử, để nút Back / vuốt quay lại không thoát ván
+if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // lùi lịch sử khỏi màn chơi không kéo trang về vị trí cuộn cũ
 function go(name) {
+  if (gameHist) { gameHist = false; history.back(); } // rời màn chơi: trả mục lịch sử đã thêm, không để Back phải bấm nhiều lần
   $$(".screen").forEach(s => s.classList.remove("active"));
   $("#s-" + name).classList.add("active");
   scrollTo(0, 0);
@@ -854,7 +870,7 @@ function renderHome() {
   $("#btnPlayText").textContent = over ? "Đã kết thúc" : turnsLeft() === 0 ? "Thêm lượt" : "Xây ngay";
   const ch = $("#challenge");
   ch.hidden = !(VS && !S.invitedUsed);
-  if (!ch.hidden) $("#challengeText").innerHTML = (VS.t > 0 ? `<b>${esc(VS.name)}</b> thách bạn vượt <b>${VS.t} tầng</b>.` : `<b>${esc(VS.name)}</b> mời bạn xây Tòa Noel.`) + " Ván đầu tiên của bạn được tặng thêm 1 lượt.";
+  if (!ch.hidden) $("#challengeText").innerHTML = (VS.t > 0 ? `<b>${esc(VS.name)}</b> thách bạn vượt <b>${VS.t} tầng</b>.` : `<b>${esc(VS.name)}</b> mời bạn xây Tòa Noel.`) + (CONFIG.unlimitedTurns ? "" : " Ván đầu tiên của bạn được tặng thêm 1 lượt.");
 }
 function renderPrizeStrip() {
   const items = [["drink20", "0+", "Giảm 20% đồ uống"], ["drink", "8 tầng", "1 ly đồ uống"], ["room", "15 tầng", "Phòng họp hoặc -10% gói tháng"], ["daypass", "25 tầng", "Day Pass"], ["grand", "Top 3", "1 tháng chỗ ngồi linh hoạt"]];
@@ -936,7 +952,7 @@ function resizeGame() {
   K = W / WW; Hw = H / K; buildBg();
   if (G) { G.camTop0 = -(1 - CONFIG.startBaseFrac) * Hw; if (G.state === "howto" || G.state === "count") G.camTop = G.camTop0; }
 }
-const landscapeMQ = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
+const landscapeMQ = window.matchMedia("(orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 3/2)");
 function onResize() {
   if (sGame.classList.contains("active")) { resizeGame(); if (landscapeMQ.matches) pauseGame(); else if (G && (G.state === "pause" || G.state === "howto")) renderOnce(); }
 }
@@ -964,15 +980,23 @@ function startFlow() {
   if (programOver()) { toast(ENDED_MSG); return go("home"); }
   if (!S.player) return openReg();
   // được mời qua ?vs=: ván đầu tiên +1 lượt (1 lần trong cả chương trình)
-  if (VS && !S.invitedUsed) { S.invitedUsed = true; grantBonus("invited"); renderHome(); toast("Bạn được tặng thêm 1 lượt từ lời thách."); }
+  if (VS && !S.invitedUsed) { S.invitedUsed = true; grantBonus("invited"); renderHome(); if (!CONFIG.unlimitedTurns) toast("Bạn được tặng thêm 1 lượt từ lời thách."); }
   if (turnsLeft() <= 0) return openTurnSheet();
   $$(".screen").forEach(s => s.classList.remove("active"));
   sGame.classList.add("active"); sGame.classList.remove("ending"); scrollTo(0, 0);
-  newGame(); drawHowtoIcons();
+  pushGameHist(); newGame(); drawHowtoIcons();
   $("#ovHowto").classList.add("open"); ["#ovCount", "#ovPause", "#ovEnd"].forEach(s => $(s).classList.remove("open"));
   cancelAnimationFrame(rafId); rafId = 0; renderOnce(); // màn Cách chơi: vẽ 1 khung rồi dừng, không chạy vòng lặp (lớp phủ có blur nằm trên canvas)
 }
-$("#btnQuitHowto").addEventListener("click", () => { cancelAnimationFrame(rafId); rafId = 0; G = null; go("home"); });
+function pushGameHist() { if (gameHist) return; try { history.pushState({ game: 1 }, ""); gameHist = true; } catch (e) {} }
+function quitHowto() { cancelAnimationFrame(rafId); rafId = 0; G = null; go("home"); }
+$("#btnQuitHowto").addEventListener("click", quitHowto);
+addEventListener("popstate", () => {
+  if (!gameHist) return;
+  gameHist = false; // mục lịch sử của màn chơi vừa bị lấy đi
+  if (G && G.state !== "howto") { pauseGame(); pushGameHist(); } // đang chơi: tạm dừng và ở lại màn chơi
+  else quitHowto(); // đang ở Cách chơi: như bấm "Để sau"
+});
 $("#btnStart").addEventListener("click", () => {
   if (!G || G.state !== "howto") return;
   if (programOver()) { cancelAnimationFrame(rafId); rafId = 0; G = null; toast(ENDED_MSG); return go("home"); }
@@ -1120,7 +1144,7 @@ function update(dt) {
 function updateHud() {
   const g = G, n = g.floors.length - 1, nx = CONFIG.milestones.find(m => m > n);
   $("#hudScore").textContent = n;
-  $("#hudNext").innerHTML = nx ? `Mốc tiếp: <b>${nx} tầng</b>` : `Kỷ lục: <b>${Math.max(S.best, n)}</b>`;
+  $("#hudNext").innerHTML = nx ? `<span class="lbl">Mốc tiếp:</span> <b>${nx} tầng</b>` : `Kỷ lục: <b>${Math.max(S.best, n)}</b>`;
   const hc = $("#hudCombo"); if (g.combo >= 2) hc.textContent = "COMBO x" + g.combo; hc.classList.toggle("show", g.combo >= 2);
 }
 
@@ -1271,9 +1295,9 @@ function showResult() {
   $("#resBar").style.width = "0"; $("#resBarWrap").hidden = r.quit;
   requestAnimationFrame(() => setTimeout(() => { $("#resBar").style.width = Math.min(100, r.n / CONFIG.milestones[2] * 100) + "%"; }, 60));
   const n = r.n; let msg;
-  if (r.quit) msg = "Bạn đã bỏ lượt này. Lượt vẫn được tính, điểm và quà không được ghi.";
+  if (r.quit) msg = CONFIG.unlimitedTurns ? "Bạn đã bỏ ván này. Điểm và quà không được ghi." : "Bạn đã bỏ lượt này. Lượt vẫn được tính, điểm và quà không được ghi.";
   else if (n < 8) msg = `Thêm ${8 - n} tầng nữa là có 1 ly đồ uống miễn phí. Thử lại nhé!`;
-  else if (n < 15) msg = `Đạt mốc 8 tầng! Thêm ${15 - n} tầng nữa để lên quà phòng họp.`;
+  else if (n < 15) msg = `Đạt mốc 8 tầng! Thêm ${15 - n} tầng nữa để chọn 1 trong 2 quà (phòng họp hoặc giảm 10% gói tháng).`;
   else if (n < 25) msg = `Đạt mốc 15 tầng! Thêm ${25 - n} tầng nữa là có 1 Day Pass.`;
   else msg = "Bạn đã chạm mốc cao nhất. Giữ kỷ lục để vào top cơ sở nhé!";
   $("#resMsg").textContent = msg;
@@ -1393,9 +1417,9 @@ function shareUrl(n) {
   // luôn có vs và t (t=0 khi chưa có tầng nào), để người nhận luôn thấy thẻ mời và được +1 lượt
   return base + "?vs=" + encodeURIComponent(S.player ? S.player.name : "Bạn bè") + "&t=" + Math.max(0, n);
 }
-const inviteText = (n, url) => n > 0
-  ? `Mình vừa xây Tòa Tiktak cao ${n} tầng mùa Noel này. Bạn xây cao hơn được không? Chơi ván đầu được tặng thêm lượt:${url ? " " + url : ""}`
-  : `Mình đang chơi Xây Tòa Noel của Tiktak. Bạn thử xây tòa cao nhất không? Chơi ván đầu được tặng thêm lượt:${url ? " " + url : ""}`;
+const inviteText = (n, url) => (n > 0
+  ? `Mình vừa xây Tòa Tiktak cao ${n} tầng mùa Noel này. Bạn xây cao hơn được không?`
+  : `Mình đang chơi Xây Tòa Noel của Tiktak. Bạn thử xây tòa cao nhất không?`) + (CONFIG.unlimitedTurns ? "" : " Chơi ván đầu được tặng thêm lượt:") + (url ? " " + url : "");
 function fitText(x, text, maxW, size, weight, fam) { x.font = `${weight} ${size}px ${fam}`; while (x.measureText(text).width > maxW && size > 14) { size -= 2; x.font = `${weight} ${size}px ${fam}`; } }
 function buildCard(r, useLogo) {
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const x = c.getContext("2d");
@@ -1587,7 +1611,7 @@ if (BRANCHES.some(b => b.code === qcs)) { // QR cơ sở: đặt cơ sở và +1
 const qvs = (qp.get("vs") || "").trim().slice(0, 40), qt = parseInt(qp.get("t"), 10);
 if (qvs) VS = { name: qvs, t: qt >= 0 && qt < 1000 ? qt : 0 };
 $("#ruTurns").textContent = CONFIG.turnsPerDay;
-if (CONFIG.unlimitedTurns) { const li = $("#ruTurns").closest("li"); li.innerHTML = "Bản thử nghiệm: <b>chơi không giới hạn lượt</b>. Khi chạy thật: 3 lượt mỗi ngày."; let n = li.nextElementSibling; for (let i = 0; i < 3 && n; i++, n = n.nextElementSibling) n.hidden = true; }
+if (CONFIG.unlimitedTurns) { $("#pauseNote").hidden = true; const li = $("#ruTurns").closest("li"); li.innerHTML = "Bản thử nghiệm: <b>chơi không giới hạn lượt</b>. Khi chạy thật: 3 lượt mỗi ngày."; let n = li.nextElementSibling; for (let i = 0; i < 3 && n; i++, n = n.nextElementSibling) n.hidden = true; }
 setMuteIcon(); renderPrizeStrip(); renderHome();
 if (document.fonts && document.fonts.load) document.fonts.load('800 16px "Baloo 2"').catch(() => {});
 requestAnimationFrame(domLoop);
