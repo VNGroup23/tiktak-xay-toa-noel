@@ -4,6 +4,8 @@ Chơi: https://vngroup23.github.io/tiktak-xay-toa-noel/
 
 Bản demo mini-game Giáng sinh 2026 cho chuỗi Tiktak Co-working Space, thể loại xếp tầng căn nhịp chạm: một tầng nhà trượt ngang trên đỉnh tòa, chạm đúng lúc để thả, phần thò ra ngoài bị cắt nên tòa hẹp dần, thả trượt hẳn là dừng. Mỗi ván khoảng 10–25 giây (đo bằng bot chơi giả lập người, chưa đo với người thật), điểm là số tầng xây được, quà theo mốc tầng và ai chơi xong một ván cũng có quà (không bốc thăm, không quay số).
 
+> **Bản thử nghiệm:** đang bật chơi không giới hạn lượt (`CONFIG.unlimitedTurns = true` trong `index.html`). Khi chạy thật đổi thành `false` để quay lại 3 lượt mỗi ngày.
+
 ## Chạy thử
 
 Không cần build: mở trực tiếp `index.html` trên trình duyệt, hoặc chạy:

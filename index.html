@@ -525,7 +525,9 @@ table.stock td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 /* ===================== CONFIG ===================== */
 const CONFIG = {
-  storeKey: "tiktak-xaytoa-demo-v1", turnsPerDay: 3, giftsPerDay: 1, staffPin: "2412",
+  storeKey: "tiktak-xaytoa-demo-v1", turnsPerDay: 3, giftsPerDay: 1,
+  unlimitedTurns: true, // bản thử nghiệm: chơi không giới hạn lượt; chạy thật thì đổi thành false
+  staffPin: "2412",
   floorH: 24, baseW: 200, perfectTol: 4, missMin: 4, growEvery: 3, growBy: 6,
   speed: n => n <= 30 ? Math.min(180 + 24 * n, 440) : Math.min(440 + 6 * (n - 30), 480),
   autoDropSec: 6, milestones: [8, 15, 25], soundDefault: false,
@@ -603,10 +605,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const bonusToday = () => S.bonus[today()] || {};
 const turnsTotal = () => { const b = bonusToday(); return CONFIG.turnsPerDay + (b.share ? 1 : 0) + (b.qr ? 1 : 0) + (b.invited ? 1 : 0); };
-const turnsLeft = () => Math.max(0, turnsTotal() - (S.plays[today()] || 0));
+const turnsLeft = () => CONFIG.unlimitedTurns ? Infinity : Math.max(0, turnsTotal() - (S.plays[today()] || 0));
 function grantBonus(kind) {
   const d = today(), b = S.bonus[d] || (S.bonus[d] = { share: false, qr: false, invited: false });
-  if (b[kind]) return false;
+  if (b[kind] || CONFIG.unlimitedTurns) return false; // không giới hạn thì không cần cộng lượt
   b[kind] = true; save(); return true;
 }
 const csName = code => (BRANCHES.find(b => b.code === code) || {}).name || "Chưa chọn cơ sở";
@@ -840,7 +842,7 @@ function todayVoucher() {
 let VS = null; // lời thách từ ?vs=
 function renderHome() {
   $("#csChipText").textContent = csName(S.player ? S.player.cs : S.cs);
-  $("#stTurns").textContent = turnsLeft() + "/" + turnsTotal();
+  $("#stTurns").textContent = CONFIG.unlimitedTurns ? "∞" : turnsLeft() + "/" + turnsTotal();
   $("#stBest").innerHTML = S.best + " <small>tầng</small>";
   const tv = todayVoucher();
   const pend = pendingActive();
@@ -1282,8 +1284,8 @@ function showResult() {
 }
 function refreshResultButtons() {
   const tl = turnsLeft(), rb = $("#btnReplay"), over = programOver();
-  rb.textContent = over ? "Chương trình đã kết thúc" : tl > 0 ? `Xây lại · còn ${tl} lượt` : "Thêm lượt"; rb.disabled = over;
-  $("#shareBonus").hidden = !!bonusToday().share;
+  rb.textContent = over ? "Chương trình đã kết thúc" : tl > 0 ? (CONFIG.unlimitedTurns ? "Xây lại" : `Xây lại · còn ${tl} lượt`) : "Thêm lượt"; rb.disabled = over;
+  $("#shareBonus").hidden = CONFIG.unlimitedTurns || !!bonusToday().share;
 }
 // rời màn kết quả khi còn quà chưa nhận: hỏi lại; chọn "Để sau" thì quà vẫn được giữ ở trang chủ (S.pending)
 let leaveNext = null;
@@ -1585,6 +1587,7 @@ if (BRANCHES.some(b => b.code === qcs)) { // QR cơ sở: đặt cơ sở và +1
 const qvs = (qp.get("vs") || "").trim().slice(0, 40), qt = parseInt(qp.get("t"), 10);
 if (qvs) VS = { name: qvs, t: qt >= 0 && qt < 1000 ? qt : 0 };
 $("#ruTurns").textContent = CONFIG.turnsPerDay;
+if (CONFIG.unlimitedTurns) { const li = $("#ruTurns").closest("li"); li.innerHTML = "Bản thử nghiệm: <b>chơi không giới hạn lượt</b>. Khi chạy thật: 3 lượt mỗi ngày."; let n = li.nextElementSibling; for (let i = 0; i < 3 && n; i++, n = n.nextElementSibling) n.hidden = true; }
 setMuteIcon(); renderPrizeStrip(); renderHome();
 if (document.fonts && document.fonts.load) document.fonts.load('800 16px "Baloo 2"').catch(() => {});
 requestAnimationFrame(domLoop);
