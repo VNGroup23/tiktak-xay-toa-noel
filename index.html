@@ -1277,7 +1277,8 @@ function showResult() {
   $("#resMsg").textContent = msg;
   $("#btnShare").hidden = r.quit; $("#btnShare").disabled = false;
   renderGift(); refreshResultButtons();
-  if (!r.quit) { if (r.isBest && n > 0) SFX.jingle(); r.cardP = prepareShare(r).catch(() => null); }
+  // Dựng ảnh chia sẻ sau khi màn kết quả đã hiện xong (tránh khựng hình lúc chuyển màn).
+  if (!r.quit) { if (r.isBest && n > 0) SFX.jingle(); r.cardP = new Promise(res => setTimeout(res, 900)).then(() => r.card || prepareShare(r)).catch(() => null); }
 }
 function refreshResultButtons() {
   const tl = turnsLeft(), rb = $("#btnReplay"), over = programOver();
@@ -1431,11 +1432,14 @@ function buildCard(r, useLogo) {
 const toBlobP = cv => new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png"); } catch (e) { rej(e); } });
 async function prepareShare(r) {
   await Promise.all([fontsReady(), withTimeout(logoP, 1500)]);
+  // Mã hoá PNG 1 lần, bất đồng bộ (toBlob); ảnh xem trước dùng blob URL thay cho toDataURL (chặn luồng chính).
   let c = buildCard(r, true), dataURL, blob = null;
-  try { dataURL = c.toDataURL("image/png"); blob = await toBlobP(c); }
+  try { blob = await toBlobP(c); }
   catch (e) { // chạy bằng file:// thì ảnh logo làm canvas bị taint: vẽ chữ TIKTAK thay logo
-    c = buildCard(r, false); dataURL = c.toDataURL("image/png"); try { blob = await toBlobP(c); } catch (e2) { blob = null; }
+    c = buildCard(r, false); try { blob = await toBlobP(c); } catch (e2) { blob = null; }
   }
+  if (blob) { if (prepareShare.url) URL.revokeObjectURL(prepareShare.url); dataURL = prepareShare.url = URL.createObjectURL(blob); }
+  else { try { dataURL = c.toDataURL("image/png"); } catch (e3) { dataURL = null; } }
   r.card = { dataURL, blob, w: c.width, h: c.height };
   return r.card;
 }
